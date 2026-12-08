@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>BS77 - User Panel</title>
+<style>
+/* ==== বেসিক স্টাইল ==== */
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#0f171e;color:#fff;padding-bottom:70px;overflow-x:hidden}
+.hidden{display:none!important}
+
+/* ==== টপ বার ==== */
+.topbar{background:#122a24;display:flex;justify-content:space-between;align-items:center;padding:10px 15px;position:sticky;top:0;z-index:100}
+.logo{font-size:22px;font-weight:bold;color:#ff9800;display:flex;align-items:center;gap:5px}
+.logo span{color:#00e676}
+.balance-pill{background:#1a3830;color:#00ff80;padding:6px 12px;border-radius:20px;font-weight:bold;display:flex;align-items:center;gap:8px;font-size:14px}
+.refresh-btn{background:#00e676;color:#001b0c;border:none;width:24px;height:24px;border-radius:50%;font-weight:bold;font-size:12px;cursor:pointer}
+
+/* ==== হোম সেকশন ==== */
+.banner{background:linear-gradient(135deg,#00c853,#00bfa5);border-radius:12px;padding:20px;margin:15px;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,0.3)}
+.banner h2{color:#fff;font-size:24px;margin-bottom:5px;text-shadow:1px 1px 2px #000}
+.banner p{color:#e0e0e0;font-size:14px}
+
+.action-row{display:flex;gap:10px;padding:0 15px;margin-bottom:15px}
+.action-btn{flex:1;background:#1a2d27;border:1px solid #2e5245;color:#ffb300;padding:12px;border-radius:10px;font-weight:bold;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;cursor:pointer}
+.action-btn span{font-size:20px}
+
+.section-title{display:flex;justify-content:space-between;padding:0 15px;margin-bottom:10px;align-items:center}
+.section-title h3{color:#00e676;font-size:18px;text-transform:uppercase}
+
+/* ==== গেম গ্রিড ==== */
+.games-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 15px 20px 15px}
+.game-card{background:#1a2d27;border-radius:10px;overflow:hidden;position:relative;cursor:pointer;border:1px solid #2e5245;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:15px 5px;text-align:center;transition:0.2s}
+.game-card:active{transform:scale(0.95)}
+.game-icon{font-size:40px;margin-bottom:5px}
+.game-name{font-size:12px;color:#ccc;font-weight:bold}
+
+/* ==== বটম নেভিগেশন ==== */
+.bottom-nav{position:fixed;bottom:0;left:0;width:100%;background:#122a24;display:flex;justify-content:space-around;padding:8px 0;border-top:1px solid #1a3830;z-index:100}
+.nav-item{display:flex;flex-direction:column;align-items:center;color:#777;font-size:11px;cursor:pointer;gap:4px;width:20%}
+.nav-item.active{color:#00e676}
+.nav-icon{font-size:22px}
+
+/* ==== প্রোফাইল / মাই অ্যাকাউন্ট সেকশন ==== */
+.profile-card{background:linear-gradient(135deg,#243c34,#1a2d27);margin:15px;border-radius:15px;padding:20px;position:relative;box-shadow:0 4px 15px rgba(0,0,0,0.3);border:1px solid #2e5245}
+.profile-header{display:flex;align-items:center;gap:15px;margin-bottom:15px}
+.avatar{width:70px;height:70px;border-radius:50%;background:#fff;border:3px solid #ff9800;display:flex;align-items:center;justify-content:center;font-size:35px;color:#000}
+.vip-badge{background:linear-gradient(45deg,#ff9800,#ffeb3b);color:#000;padding:3px 10px;border-radius:15px;font-size:12px;font-weight:bold;position:absolute;top:15px;right:20px;box-shadow:0 2px 5px rgba(0,0,0,0.3)}
+.user-info h2{font-size:18px;margin-bottom:5px;color:#fff}
+.user-info p{font-size:14px;color:#aaa;display:flex;align-items:center;gap:5px}
+.balance-large{font-size:28px;color:#ffb300;font-weight:bold;margin:15px 0;display:flex;justify-content:space-between;align-items:center}
+.acc-btns{display:flex;justify-content:space-between;gap:10px}
+.acc-btn{flex:1;background:#122a24;border:1px solid #2e5245;color:#fff;padding:10px;border-radius:8px;font-size:13px;cursor:pointer;font-weight:bold}
+
+/* ==== মেনু গ্রিড (প্রোফাইল) ==== */
+.menu-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px 10px;padding:15px}
+.menu-item{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.menu-icon{width:50px;height:50px;background:#1a2d27;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;border:1px solid #2e5245;color:#ffb300;position:relative}
+.menu-text{font-size:11px;color:#ccc;text-align:center;line-height:1.2}
+.badge{position:absolute;top:-2px;right:-2px;background:#e53935;color:#fff;font-size:10px;font-weight:bold;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+
+/* ==== ফর্ম ও ইনপুট ==== */
+.input-group{padding:15px}
+input,select{width:100%;padding:12px;margin-bottom:10px;background:#1a2d27;border:1px solid #2e5245;border-radius:8px;color:#fff;font-size:15px}
+input:focus,select:focus{outline:none;border-color:#00e676}
+.btn{width:100%;padding:14px;border:none;border-radius:8px;font-weight:bold;font-size:16px;cursor:pointer;margin-bottom:10px;transition:0.2s}
+.btn-green{background:#00e676;color:#001b0c}
+.btn-green:active{background:#00c853}
+.btn-red{background:#e53935;color:#fff}
+
+/* ==== স্পিন গেম ==== */
+.wheel-wrap{position:relative;width:280px;height:280px;margin:20px auto}
+#wheel{width:100%;height:100%;border-radius:50%;border:8px solid #00ff80;transition:transform 4s cubic-bezier(0.2,0.9,0.3,1)}
+.pointer{position:absolute;top:-18px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:30px solid #e53935;z-index:5}
+.center-dot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;background:#00ff80;border-radius:50%;z-index:4;border:4px solid #001b0c}
+
+/* ==== লগইন/রেজিস্টার ==== */
+.auth-box{max-width:400px;margin:50px auto;background:#1a2d27;padding:25px;border-radius:12px}
+.auth-box h2{text-align:center;color:#00e676;margin-bottom:20px}
+.link-btn{background:none;color:#00e676;border:none;text-decoration:underline;cursor:pointer;font-size:14px;padding:10px;width:100%;text-align:center;display:block}
+
+/* ==== অন্যান্য ==== */
+.payment-box{background:#1e2b24;border:1px solid #00ff80;padding:10px;border-radius:8px;margin-bottom:10px}
+.hist{background:#1a2d27;padding:10px;margin-bottom:8px;border-radius:6px;font-size:13px;border-left:4px solid #2e5245}
+</style>
+</head>
+<body>
+
+<!-- ==================== লগইন সেকশন ==================== -->
+<div class="auth-box" id="loginBox">
+<h2>BS77 LOGIN</h2>
+<input id="loginUser" placeholder="Username">
+<input id="loginPass" type="password" placeholder="Password">
+<button class="btn btn-green" onclick="userLogin()">LOGIN</button>
+<p id="loginMsg" style="color:#e53935;text-align:center;margin-bottom:10px"></p>
+<button class="link-btn" onclick="showRegister()">নতুন অ্যাকাউন্ট খুলুন (Register)</button>
+</div>
+
+<!-- ==================== রেজিস্টার সেকশন ==================== -->
+<div class="auth-box hidden" id="registerBox">
+<h2>BS77 REGISTER</h2>
+<input id="regName" placeholder="আপনার নাম (Name)">
+<input id="regUser" placeholder="ইউজারনেম (Username)">
+<input id="regPass" type="password" placeholder="পাসওয়ার্ড (Password)">
+<input id="regWithdraw" type="password" placeholder="উত্তোলন পাসওয়ার্ড (Withdraw Password)">
+<button class="btn btn-green" onclick="registerUser()">CREATE ACCOUNT</button>
+<p id="regMsg" style="color:#e53935;text-align:center;margin-bottom:10px"></p>
+<button class="link-btn" onclick="showLogin()">আগে থেকেই অ্যাকাউন্ট আছে? লগইন করুন</button>
+</div>
+
+<!-- ==================== মূল অ্যাপ (লগইনের পর) ==================== -->
+<div id="mainApp" class="hidden">
+  
+  <!-- টপ বার -->
+  <div class="topbar">
+    <div class="logo">BS77<span>win</span></div>
+    <div class="balance-pill">
+      ৳ <span id="topBalance">0.00</span>
+      <button class="refresh-btn" onclick="refreshBalance()">↻</button>
+    </div>
+  </div>
+
+  <!-- হোম পেজ -->
+  <div id="pageHome">
+    <div class="banner">
+      <h2>BS77 WELCOME BONUS</h2>
+      <p>প্রতিদিন লগইন করে জিতে নিন আকর্ষণীয় বোনাস!</p>
+    </div>
+
+    <div class="action-row">
+      <button class="action-btn" onclick="switchTab('deposit')"><span>💰</span> Deposit</button>
+      <button class="action-btn" onclick="openWithdraw()"><span>💸</span> Withdraw</button>
+    </div>
+
+    <div class="section-title">
+      <h3>HOT GAMES</h3>
+      <span style="font-size:12px;color:#aaa">See All ></span>
+    </div>
+    
+    <div class="games-grid">
+      <div class="game-card" onclick="switchTab('spin')">
+        <div class="game-icon">🎡</div>
+        <div class="game-name">Lucky Spin</div>
+      </div>
+      <div class="game-card" onclick="alert('শীঘ্রই আসছে!')">
+        <div class="game-icon">🎰</div>
+        <div class="game-name">Slots</div>
+      </div>
+      <div class="game-card" onclick="alert('শীঘ্রই আসছে!')">
+        <div class="game-icon">✈️</div>
+        <div class="game-name">Aviator</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- স্পিন গেম পেজ -->
+  <div id="pageSpin" class="hidden">
+    <div class="section-title" style="margin-top:15px">
+      <h3>🎡 Lucky Spin</h3>
+      <button class="btn-red" style="width:auto;padding:5px 10px;font-size:12px" onclick="switchTab('home')">Back</button>
+    </div>
+    
+    <div class="input-group" style="padding-bottom:0">
+      <input id="betAmount" type="number" placeholder="বাজি ধরুন (যেমন: 10)">
+    </div>
+
+    <div class="wheel-wrap">
+      <div class="pointer"></div>
+      <div class="center-dot"></div>
+      <canvas id="wheel" width="280" height="280"></canvas>
+    </div>
+
+    <div class="input-group">
+      <button id="spinBtn" class="btn btn-green" onclick="spinWheel()">🎡 SPIN NOW</button>
+      <div id="resultBox" style="text-align:center;font-size:18px;font-weight:bold;margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- ডিপোজিট পেজ -->
+  <div id="pageDeposit" class="hidden">
+    <div class="section-title" style="margin-top:15px">
+      <h3>💰 Deposit</h3>
+      <button class="btn-red" style="width:auto;padding:5px 10px;font-size:12px" onclick="switchTab('home')">Back</button>
+    </div>
+    <div class="input-group">
+      <p style="font-size:14px;color:#aaa;margin-bottom:15px">নিচের নাম্বারে টাকা পাঠিয়ে ফর্মটি পূরণ করুন। এডমিন চেক করে ব্যালেন্স যোগ করে দিবে।</p>
+      
+      <h3 style="color:#00e676;font-size:16px;margin-bottom:10px">Admin Payment Numbers</h3>
+      <div id="adminNumbers"></div>
+
+      <h3 style="color:#00e676;font-size:16px;margin-top:20px;margin-bottom:10px">Send Deposit Request</h3>
+      <input type="number" id="depAmount" placeholder="কত টাকা পাঠিয়েছেন?">
+      <select id="depMethod">
+        <option value="bKash">বিকাশ (bKash)</option>
+        <option value="Nagad">নগদ (Nagad)</option>
+        <option value="Rocket">রকেট (Rocket)</option>
+      </select>
+      <input id="depTrx" placeholder="Transaction ID (TrxID)">
+      <button class="btn btn-green" onclick="sendDepositRequest()">Submit Deposit Request</button>
+    </div>
+  </div>
+
+  <!-- হিস্ট্রি পেজ -->
+  <div id="pageHistory" class="hidden">
+    <div class="section-title" style="margin-top:15px">
+      <h3>📜 History</h3>
+      <button class="btn-red" style="width:auto;padding:5px 10px;font-size:12px" onclick="switchTab('profile')">Back</button>
+    </div>
+    <div class="input-group">
+      <h3 style="color:#00e676;font-size:16px;margin-bottom:10px">Game History</h3>
+      <div id="userGameHistory"></div>
+      
+      <h3 style="color:#00e676;font-size:16px;margin-top:20px;margin-bottom:10px">Deposit History</h3>
+      <div id="userDepHistory"></div>
+    </div>
+  </div>
+
+  <!-- ==================== My Account (Profile) পেজ ==================== -->
+  <div id="pageProfile" class="hidden">
+    
+    <!-- প্রোফাইল কার্ড (স্ক্রিনশটের মতো) -->
+    <div class="profile-card">
+      <div class="vip-badge">👑 VIP1</div>
+      <div class="profile-header">
+        <div class="avatar">👤</div>
+        <div class="user-info">
+          <h2 id="profName">User Name</h2>
+          <p id="profId">📞 01700000000</p>
+          <p style="font-size:12px;margin-top:5px;color:#888">Joined: <span id="profDate">2024-01-01</span></p>
+        </div>
+      </div>
+      <div class="balance-large">
+        <span>৳ <span id="profBalance">0.00</span></span>
+        <button class="refresh-btn" onclick="refreshBalance()" style="width:30px;height:30px;font-size:14px">↻</button>
+      </div>
+      <div class="acc-btns">
+        <button class="acc-btn" onclick="switchTab('deposit')">Deposit</button>
+        <button class="acc-btn" onclick="openWithdraw()">Withdrawal</button>
+        <button class="acc-btn" onclick="alert('Bank Account Add Feature Coming Soon!')">Bank Account</button>
+      </div>
+    </div>
+
+    <!-- মেনু গ্রিড (স্ক্রিনশটের সব অপশন) -->
+    <div class="menu-grid">
+      <div class="menu-item" onclick="showAdminMessage('rewards', 'My Rewards পেজ শীঘ্রই আসছে!')">
+        <div class="menu-icon">🏆<span class="badge">4</span></div>
+        <div class="menu-text">My Rewards</div>
+      </div>
+      <div class="menu-item" onclick="switchTab('history')">
+        <div class="menu-icon">🎲</div>
+        <div class="menu-text">Bet History</div>
+      </div>
+      <div class="menu-item" onclick="showAdminMessage('profit', 'Profit And Loss পেজ শীঘ্রই আসছে!')">
+        <div class="menu-icon">📊</div>
+        <div class="menu-text">Profit And Loss</div>
+      </div>
+      <div class="menu-item" onclick="switchTab('history')">
+        <div class="menu-icon">📄</div>
+        <div class="menu-text">Deposit Record</div>
+      </div>
+      
+      <div class="menu-item" onclick="showAdminMessage('withRecord', 'Withdrawal Record পেজ শীঘ্রই আসছে!')">
+        <div class="menu-icon">📥</div>
+        <div class="menu-text">Withdrawal Record</div>
+      </div>
+      <div class="menu-item" onclick="showAdminMessage('trans', 'Transaction History পেজ শীঘ্রই আসছে!')">
+        <div class="menu-icon">🔄</div>
+        <div class="menu-text">Transaction History</div>
+      </div>
+      <div class="menu-item" onclick="alert('My Account পেজে আপনি আছেন!')">
+        <div class="menu-icon">👤</div>
+        <div class="menu-text">My Account</div>
+      </div>
+      <div class="menu-item" onclick="showAdminMessage('security', 'Security Center পেজ শীঘ্রই আসছে!')">
+        <div class="menu-icon">🛡️</div>
+        <div class="menu-text">Security Center</div>
+      </div>
+      
+      <div class="menu-item" onclick="showAdminMessage('invite', 'Invite Friends পেজ শীঘ্রই আসছে!')">
+        <div class="menu-icon">👥</div>
+        <div class="menu-text">Invite Friends</div>
+      </div>
+      <div class="menu-item" onclick="showAdminMessage('mission', 'Mission পেজ শীঘ্রই আসছে!')">
+        <div class="menu-icon">🎁<span class="badge">1</span></div>
+        <div class="menu-text">Mission</div>
+      </div>
+      <div class="menu-item" onclick="showAdminMessage('rebate', 'Rebate পেজ শীঘ্রই আসছে!')">
+        <div class="menu-icon">💸</div>
+        <div class="menu-text">Rebate</div>
+      </div>
+      <div class="menu-item" onclick="showAdminMessage('internal', 'Internal Message পেজ শীঘ্রই আসছে!')">
+        <div class="menu-icon">✉️<span class="badge">13</span></div>
+        <div class="menu-text">Internal Message</div>
+      </div>
+    </div>
+    
+    <div class="input-group">
+       <button class="btn btn-red" onclick="userLogout()">LOGOUT</button>
+    </div>
+  </div>
+
+  <!-- বটম নেভিগেশন বার -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="navHome" onclick="switchTab('home')">
+      <div class="nav-icon">🏠</div>
+      <div>Home</div>
+    </div>
+    <div class="nav-item" onclick="switchTab('deposit')">
+      <div class="nav-icon">💰</div>
+      <div>Deposit</div>
+    </div>
+    <div class="nav-item" onclick="switchTab('spin')">
+      <div class="nav-icon">🎡</div>
+      <div>Spin</div>
+    </div>
+    <div class="nav-item" onclick="alert('Promotion পেজ শীঘ্রই আসছে!')">
+      <div class="nav-icon">🎁</div>
+      <div>Promo</div>
+    </div>
+    <div class="nav-item" id="navProfile" onclick="switchTab('profile')">
+      <div class="nav-icon">👤</div>
+      <div>Member</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const SEGMENTS = [
+ {label:"0x", multiplier:0}, {label:"0.5x", multiplier:0.5}, {label:"2x", multiplier:2},
+ {label:"0x", multiplier:0}, {label:"1x", multiplier:1}, {label:"5x", multiplier:5},
+ {label:"0x", multiplier:0}, {label:"0.5x", multiplier:0.5}, {label:"3x", multiplier:3},
+ {label:"0x", multiplier:0}
+];
+const COLORS = ["#e53935","#00e676","#ffc107","#e53935","#00bcd4","#ff9800","#e53935","#00e676","#9c27b0","#e53935"];
+
+function getUsers(){return JSON.parse(localStorage.getItem("users")||"[]");}
+function saveUsers(users){localStorage.setItem("users",JSON.stringify(users));}
+function getPayments(){return JSON.parse(localStorage.getItem("payments")||"[]");}
+function getPageMessages(){return JSON.parse(localStorage.getItem("pageMessages")||"{}");}
+
+let currentUser = null;
+let spinning = false;
+
+// ===== অথেন্টিকেশন =====
+function showRegister(){ $("loginBox").classList.add("hidden"); $("registerBox").classList.remove("hidden"); }
+function showLogin(){ $("registerBox").classList.add("hidden"); $("loginBox").classList.remove("hidden"); }
+
+function registerUser(){
+ let name = $("regName").value.trim(), username = $("regUser").value.trim();
+ let password = $("regPass").value, withdraw = $("regWithdraw").value;
+ if(!name || !username || !password || !withdraw){ $("regMsg").innerText = "সব তথ্য পূরণ করুন!"; return; }
+ let users = getUsers();
+ if(users.some(u => u.username === username)){ $("regMsg").innerText = "এই ইউজারনেম আগে থেকেই আছে!"; return; }
+ users.push({
+   id: Date.now(), name: name, username: username, password: password,
+   withdrawPassword: withdraw, balance: 0, deposits: [], withdrawals: [], games: []
+ });
+ saveUsers(users);
+ alert("রেজিস্ট্রেশন সফল হয়েছে! এখন লগইন করুন।");
+ $("regName").value=""; $("regUser").value=""; $("regPass").value=""; $("regWithdraw").value="";
+ showLogin();
+}
+
+function userLogin(){
+ let un=$("loginUser").value.trim(), pw=$("loginPass").value;
+ let u=getUsers().find(x=>x.username===un && x.password===pw);
+ if(!u){$("loginMsg").innerText="ভুল Username বা Password";return;}
+ currentUser=u;
+ sessionStorage.setItem("currentUser",u.username);
+ startPanel();
+}
+
+function startPanel(){
+ $("loginBox").classList.add("hidden"); $("registerBox").classList.add("hidden");
+ $("mainApp").classList.remove("hidden");
+ refreshBalance(); drawWheel(); loadAdminNumbers(); showAllHistory();
+ switchTab('home');
+}
+
+function userLogout(){ sessionStorage.removeItem("currentUser"); location.reload(); }
+
+// ===== নেভিগেশন ও ডেটা আপডেট =====
+function switchTab(page){
+ ['Home','Spin','Deposit','History','Profile'].forEach(p => $("page"+p).classList.add("hidden"));
+ document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+ 
+ if(page === 'home'){ $("pageHome").classList.remove("hidden"); $("navHome").classList.add("active"); }
+ else if(page === 'spin'){ $("pageSpin").classList.remove("hidden"); }
+ else if(page === 'deposit'){ $("pageDeposit").classList.remove("hidden"); }
+ else if(page === 'history'){ $("pageHistory").classList.remove("hidden"); }
+ else if(page === 'profile'){ $("pageProfile").classList.remove("hidden"); $("navProfile").classList.add("active"); updateProfileUI(); }
+ window.scrollTo(0,0);
+}
+
+function refreshBalance(){
+ let u=getUsers().find(x=>x.username===sessionStorage.getItem("currentUser"));
+ if(!u)return;
+ currentUser=u;
+ let bal = Number(u.balance||0).toFixed(2);
+ $("topBalance").innerText = bal;
+ if($("profBalance")) $("profBalance").innerText = bal;
+}
+
+function updateProfileUI(){
+ if(!currentUser) return;
+ $("profName").innerText = currentUser.name;
+ $("profId").innerText = "📞 " + currentUser.id.toString().slice(-11);
+ $("profDate").innerText = new Date(currentUser.id).toLocaleDateString();
+}
+
+function openWithdraw(){ 
+  let msg = getPageMessages().withdrawBtn || "Withdraw সিস্টেমটি শীঘ্রই যোগ করা হবে!";
+  alert(msg); 
+}
+
+// ===== ডিপোজিট =====
+function loadAdminNumbers(){
+ let payments=getPayments();
+ if(!payments.length){ $("adminNumbers").innerHTML="<p style='color:#e53935'>এডমিন এখনো কোনো নাম্বার যোগ করেনি</p>"; return; }
+ $("adminNumbers").innerHTML=payments.map(p=>`
+  <div class="payment-box">
+   <strong>${p.type}</strong><br>
+   Number: <span style="color:#00ff80;font-size:18px">${p.number}</span>
+  </div>
+ `).join("");
+}
+
+function sendDepositRequest(){
+ let amt=Number($("depAmount").value), method=$("depMethod").value, trx=$("depTrx").value.trim();
+ if(!amt||amt<=0){alert("সঠিক টাকার পরিমাণ দিন");return;}
+ if(!trx){alert("Transaction ID দিন");return;}
+
+ let users=getUsers();
+ let i=users.findIndex(x=>x.username===sessionStorage.getItem("currentUser"));
+ users[i].deposits = users[i].deposits || [];
+ users[i].deposits.push({ amount:amt, method:method, trx:trx, status:"Pending", date:new Date().toLocaleString() });
+ saveUsers(users);
+ alert("ডিপোজিট রিকোয়েস্ট পাঠানো হয়েছে!");
+ $("depAmount").value=""; $("depTrx").value="";
+ showAllHistory();
+}
+
+// ===== হিস্ট্রি =====
+function showAllHistory(){
+ let u=getUsers().find(x=>x.username===sessionStorage.getItem("currentUser"));
+ if(!u)return;
+ let games=(u.games||[]).slice().reverse().slice(0,15);
+ if(!games.length){$("userGameHistory").innerHTML="<p style='color:#aaa'>কোনো খেলা নেই</p>";}
+ else {
+   $("userGameHistory").innerHTML=games.map(g=>`
+    <div class="hist" style="border-left-color:#00e676">
+     🎮 ${g.game} | Bet: ${Number(g.bet).toFixed(2)} |
+     ${Number(g.win)>0?`<span style="color:#00ff80">Win: ${Number(g.win).toFixed(2)}</span>`:`<span style="color:#e53935">Lose</span>`}
+     <br><small style="color:#888">${g.date}</small>
+    </div>
+   `).join("");
+ }
+ let deps=(u.deposits||[]).slice().reverse().slice(0,10);
+ if(!deps.length){$("userDepHistory").innerHTML="<p style='color:#aaa'>কোনো ডিপোজিট নেই</p>";}
+ else {
+   $("userDepHistory").innerHTML=deps.map(d=>`
+    <div class="hist">
+     💰 ${Number(d.amount).toFixed(2)} | ${d.method} | TrxID: ${d.trx}
+     <br>Status: <b style="color:${d.status==='Approved'?'#00ff80':d.status==='Rejected'?'#e53935':'#ffc107'}">${d.status}</b>
+     <br><small style="color:#888">${d.date}</small>
+    </div>
+   `).join("");
+ }
+}
+
+// ===== স্পিন গেম =====
+function drawWheel(){
+ const c=$("wheel"),ctx=c.getContext("2d");
+ const n=SEGMENTS.length, arc=2*Math.PI/n, cx=140, cy=140, r=140;
+ for(let i=0;i<n;i++){
+  ctx.beginPath(); ctx.fillStyle=COLORS[i]; ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,i*arc,(i+1)*arc); ctx.fill();
+  ctx.save(); ctx.translate(cx,cy); ctx.rotate(i*arc+arc/2); ctx.textAlign="right"; ctx.fillStyle="#fff"; ctx.font="bold 16px Arial"; ctx.fillText(SEGMENTS[i].label, r-15, 6); ctx.restore();
+ }
+}
+
+function spinWheel(){
+ if(spinning)return;
+ let bet=Number($("betAmount").value);
+ if(!Number.isFinite(bet)||bet<=0){alert("সঠিক বাজি ধরুন");return;}
+ let users=getUsers();
+ let idx=users.findIndex(x=>x.username===sessionStorage.getItem("currentUser"));
+ if(Number(users[idx].balance||0)<bet){alert("ব্যালেন্স কম!");return;}
+
+ spinning=true; $("spinBtn").disabled=true; $("resultBox").innerText="";
+
+ let pick=Math.floor(Math.random()*SEGMENTS.length);
+ let seg=SEGMENTS[pick], winAmount = bet * seg.multiplier;
+ let segAngle=360/SEGMENTS.length;
+ let targetAngle = 360*6 + (360 - (pick*segAngle + segAngle/2));
+ let currentRotation = parseFloat($("wheel").dataset.rot||0);
+ let finalRotation = currentRotation + targetAngle;
+ $("wheel").style.transform = `rotate(${finalRotation}deg)`;
+ $("wheel").dataset.rot = finalRotation;
+
+ setTimeout(()=>{
+  users[idx].balance = Number(users[idx].balance) - bet + winAmount;
+  users[idx].games.push({ game:"Lucky Spin", bet:bet, win:winAmount, date:new Date().toLocaleString() });
+  saveUsers(users);
+
+  if(winAmount>0){ $("resultBox").innerHTML=`<span style="color:#00ff80">🎉 জিতেছেন ${winAmount.toFixed(2)} টাকা!</span>`; }
+  else { $("resultBox").innerHTML=`<span style="color:#e53935">😢 হেরেছেন ${bet.toFixed(2)} টাকা!</span>`; }
+
+  refreshBalance(); showAllHistory();
+  spinning=false; $("spinBtn").disabled=false;
+ }, 4200);
+}
+
+// অটো লগইন চেক
+if(sessionStorage.getItem("currentUser")){
+ let u=getUsers().find(x=>x.username===sessionStorage.getItem("currentUser"));
+ if(u){ currentUser=u; startPanel(); }
+}
+</script>
+</body>
+</html>
