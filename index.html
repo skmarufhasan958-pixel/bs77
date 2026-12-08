@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Panel - BS77</title>
+<style>
+/* ==== বেসিক স্টাইল ==== */
+body{margin:0;background:#080d0a;color:white;font-family:'Segoe UI',Arial,sans-serif;padding:12px}
+.box{max-width:550px;margin:20px auto;background:#121c16;padding:25px;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,0.5)}
+h2,h3{color:#00ff80;margin-bottom:15px}
+input,select,button,textarea{width:100%;padding:12px;margin:6px 0;box-sizing:border-box;border:0;border-radius:7px;font-size:15px}
+input,select,textarea{background:#26332b;color:white;border:1px solid #1a2d27}
+input:focus,textarea:focus{outline:none;border-color:#00e676}
+textarea{resize:vertical;height:80px}
+button{background:#00e676;color:#001b0c;font-weight:bold;cursor:pointer;transition:0.2s}
+button:active{transform:scale(0.98)}
+.user{background:#26332b;padding:14px;margin:12px 0;border-radius:9px;border:1px solid #1a2d27}
+.red{background:#e53935;color:white}
+.yellow{background:#ffc107;color:black}
+.hidden{display:none}
+.uid{background:#00ff80;color:#001b0c;font-weight:bold;padding:4px 10px;border-radius:6px;display:inline-block;margin-left:6px;font-size:14px}
+.searchbar{display:flex;gap:8px;margin-bottom:12px}
+.searchbar input{margin:0}
+hr{border:1px solid #26332b;margin:20px 0}
+
+/* ==== Admin Login Design ==== */
+.login-header{text-align:center;margin-bottom:25px}
+.login-header h2{font-size:28px;color:#00e676;letter-spacing:2px;margin-bottom:5px}
+.login-header p{color:#aaa;font-size:14px}
+
+/* ==== Tab Styles ==== */
+.tabs{display:flex;gap:5px;margin-bottom:15px;overflow-x:auto;padding-bottom:5px}
+.tabs button{flex:1;background:#26332b;color:white;font-size:13px;padding:10px 5px;white-space:nowrap;border-radius:5px}
+.tabs button.active{background:#00e676;color:#001b0c}
+</style>
+</head>
+<body>
+
+<!-- ==================== Admin Login ==================== -->
+<div class="box" id="loginBox">
+  <div class="login-header">
+    <h2>BS77 ADMIN</h2>
+    <p>Control Panel Login</p>
+  </div>
+  
+  <input id="adminUser" placeholder="Admin Username">
+  <input id="adminPassword" type="password" placeholder="Admin Password">
+  <button onclick="adminLogin()" style="margin-top:15px;padding:15px;font-size:16px">LOGIN</button>
+  <p id="loginMessage" style="color:#e53935;text-align:center;margin-top:10px;font-weight:bold"></p>
+</div>
+
+<!-- ==================== Admin Panel ==================== -->
+<div class="box hidden" id="panel">
+<h2 style="text-align:center">ADMIN PANEL - BS77</h2>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="active" onclick="switchAdminTab('users')" id="atab-users">Users</button>
+  <button onclick="switchAdminTab('games')" id="atab-games">Games</button>
+  <button onclick="switchAdminTab('payment')" id="atab-payment">Payment Num</button>
+  <button onclick="switchAdminTab('settings')" id="atab-settings">Settings</button>
+  <button onclick="switchAdminTab('adminpass')" id="atab-adminpass">Admin Pass</button>
+</div>
+
+<!-- ==================== TAB 1: USERS ==================== -->
+<div id="admin-users">
+  <h3>Create New User</h3>
+  <input id="newName" placeholder="User Name">
+  <input id="newUsername" placeholder="Username">
+  <input id="newPassword" placeholder="Login Password">
+  <input id="newWithdraw" placeholder="Withdrawal Password">
+  <input id="newBalance" type="number" placeholder="Starting Balance">
+  <button onclick="createUser()">Create User</button>
+
+  <hr>
+  <h3>All Users</h3>
+  <div class="searchbar">
+    <input id="searchUser" placeholder="ইউজার আইডি দিয়ে খুঁজুন" oninput="showUsers()">
+  </div>
+  <div id="userList"></div>
+</div>
+
+<!-- ==================== TAB 2: GAMES ==================== -->
+<div id="admin-games" class="hidden">
+  <h3>Add New Game</h3>
+  <input id="gameName" placeholder="Game Name (যেমন: Lucky Spin)">
+  <button onclick="addGame()">Add Game</button>
+
+  <hr>
+  <h3>All Games</h3>
+  <div id="gameList"></div>
+</div>
+
+<!-- ==================== TAB 3: PAYMENT NUMBERS ==================== -->
+<div id="admin-payment" class="hidden">
+  <h3>Payment Numbers (বিকাশ/নগদ)</h3>
+  <input id="payType" placeholder="Type (যেমন: বিকাশ পারসোনাল, নগদ এজেন্ট)">
+  <input id="payNumber" placeholder="Account Number">
+  <button onclick="addPaymentNumber()">Save Number</button>
+
+  <hr>
+  <h3>Saved Numbers</h3>
+  <div id="paymentList"></div>
+</div>
+
+<!-- ==================== TAB 4: APP SETTINGS ==================== -->
+<div id="admin-settings" class="hidden">
+  <h3>User Panel Page Messages</h3>
+  <p style="font-size:13px;color:#aaa;margin-bottom:10px">ইউজার প্যানেলের অপশনগুলোতে ক্লিক করলে কী মেসেজ দেখাবে তা এখান থেকে সেট করুন।</p>
+  
+  <label style="font-size:14px;color:#00e676">My Rewards Message:</label>
+  <input id="msgRewards" placeholder="যেমন: আপনার কোনো রিওয়ার্ড নেই...">
+
+  <label style="font-size:14px;color:#00e676">Bet History Message:</label>
+  <input id="msgBet" placeholder="যেমন: আপনার বেট হিস্ট্রি খালি...">
+
+  <label style="font-size:14px;color:#00e676">Profit & Loss Message:</label>
+  <input id="msgProfit" placeholder="যেমন: লাভ-ক্ষতির হিসাব শীঘ্রই আসছে...">
+
+  <label style="font-size:14px;color:#00e676">Withdrawal Record Message:</label>
+  <input id="msgWithRecord" placeholder="যেমন: আপনার কোনো উইথড্র রেকর্ড নেই...">
+
+  <label style="font-size:14px;color:#00e676">Transaction History Message:</label>
+  <input id="msgTrans" placeholder="যেমন: কোনো ট্রানজেকশন পাওয়া যায়নি...">
+
+  <label style="font-size:14px;color:#00e676">Security Center Message:</label>
+  <input id="msgSecurity" placeholder="যেমন: আপনার অ্যাকাউন্ট সম্পূর্ণ নিরাপদ...">
+
+  <label style="font-size:14px;color:#00e676">Invite Friends Message:</label>
+  <input id="msgInvite" placeholder="যেমন: বন্ধুকে ইনভাইট করে বোনাস নিন...">
+
+  <label style="font-size:14px;color:#00e676">Mission Message:</label>
+  <input id="msgMission" placeholder="যেমন: আপনার মিশন শীঘ্রই চালু হবে...">
+
+  <label style="font-size:14px;color:#00e676">Rebate Message:</label>
+  <input id="msgRebate" placeholder="যেমন: রিবেট বোনাস শীঘ্রই আসছে...">
+
+  <label style="font-size:14px;color:#00e676">Internal Message:</label>
+  <input id="msgInternal" placeholder="যেমন: আপনার কোনো নতুন মেসেজ নেই...">
+
+  <label style="font-size:14px;color:#00e676">Withdraw Button Message:</label>
+  <input id="msgWithdrawBtn" placeholder="যেমন: উইথড্র সিস্টেম বন্ধ আছে...">
+
+  <button onclick="savePageMessages()" style="margin-top:15px;padding:15px;font-size:16px">SAVE ALL MESSAGES</button>
+</div>
+
+<!-- ==================== TAB 5: ADMIN PASSWORD ==================== -->
+<div id="admin-adminpass" class="hidden">
+  <h3>Change Admin Password</h3>
+  <p style="font-size:14px;color:#aaa;margin-bottom:15px">নিরাপত্তার স্বার্থে ডিফল্ট পাসওয়ার্ড পরিবর্তন করে নতুন পাসওয়ার্ড সেট করুন।</p>
+  
+  <input id="currentAdminPass" type="password" placeholder="Current Password (বর্তমান পাসওয়ার্ড)">
+  <input id="newAdminUser" placeholder="New Admin Username">
+  <input id="newAdminPass" type="password" placeholder="New Password (নতুন পাসওয়ার্ড)">
+  
+  <button onclick="changeAdminPass()" class="yellow" style="margin-top:10px">Update Admin Credentials</button>
+</div>
+
+<button class="red" onclick="adminLogout()" style="margin-top:25px;padding:15px;font-size:16px">LOGOUT</button>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+// ডাটাবেস ফাংশন
+function getUsers(){return JSON.parse(localStorage.getItem("users")||"[]");}
+function saveUsers(users){localStorage.setItem("users",JSON.stringify(users));}
+function getGames(){return JSON.parse(localStorage.getItem("games")||"[]");}
+function saveGames(games){localStorage.setItem("games",JSON.stringify(games));}
+function getPayments(){return JSON.parse(localStorage.getItem("payments")||"[]");}
+function savePayments(payments){localStorage.setItem("payments",JSON.stringify(payments));}
+function getPageMessages(){return JSON.parse(localStorage.getItem("pageMessages")||"{}");}
+function savePageMessagesData(msgs){localStorage.setItem("pageMessages",JSON.stringify(msgs));}
+
+// অ্যাডমিন ডিটেইলস (যদি সেভ করা না থাকে তবে ডিফল্ট হিসেবে admin/123456 থাকবে)
+function getAdminDetails(){
+  let adm = localStorage.getItem("adminDetails");
+  if(!adm) {
+    adm = { username: "admin", password: "123456" };
+    localStorage.setItem("adminDetails", JSON.stringify(adm));
+  } else {
+    adm = JSON.parse(adm);
+  }
+  return adm;
+}
+
+// ===== লগইন =====
+function adminLogin(){
+ let adm = getAdminDetails();
+ let u = $("adminUser").value.trim();
+ let p = $("adminPassword").value;
+
+ if(u === adm.username && p === adm.password){
+  sessionStorage.setItem("adminLoggedIn","yes");
+  showPanel();
+ }else{
+  $("loginMessage").innerText="ভুল Admin Username অথবা Password!";
+ }
+}
+function adminLogout(){
+ sessionStorage.removeItem("adminLoggedIn");
+ location.reload();
+}
+
+// ===== প্যানেল ও ট্যাব সুইচ =====
+function showPanel(){
+ $("loginBox").classList.add("hidden");
+ $("panel").classList.remove("hidden");
+ showUsers();
+ showGames();
+ showPayments();
+ loadPageMessages();
+ switchAdminTab('users');
+}
+
+function switchAdminTab(tab){
+ ['users','games','payment','settings','adminpass'].forEach(t=>{
+   $("admin-"+t).classList.add("hidden");
+   $("atab-"+t).classList.remove("active");
+ });
+ $("admin-"+tab).classList.remove("hidden");
+ $("atab-"+tab).classList.add("active");
+}
+
+// ===== অ্যাডমিন পাসওয়ার্ড পরিবর্তন =====
+function changeAdminPass(){
+ let curPass = $("currentAdminPass").value;
+ let newUser = $("newAdminUser").value.trim();
+ let newPass = $("newAdminPass").value;
+ 
+ let adm = getAdminDetails();
+
+ if(curPass !== adm.password){
+   alert("বর্তমান পাসওয়ার্ড ভুল দিয়েছেন!"); return;
+ }
+ if(!newUser || newPass.length < 4){
+   alert("নতুন ইউজারনেম দিন এবং কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন!"); return;
+ }
+
+ // নতুন ডিটেইলস সেভ
+ localStorage.setItem("adminDetails", JSON.stringify({username: newUser, password: newPass}));
+ alert("Admin Credentials সফলভাবে আপডেট হয়েছে!");
+ $("currentAdminPass").value = ""; $("newAdminUser").value = ""; $("newAdminPass").value = "";
+}
+
+// ===== ইউজার ম্যানেজমেন্ট =====
+function createUser(){
+ let name=$("newName").value.trim(), username=$("newUsername").value.trim();
+ let password=$("newPassword").value, withdraw=$("newWithdraw").value, balance=$("newBalance").value;
+ if(!name||!username||!password||!withdraw||balance===""){ alert("সব তথ্য পূরণ করুন");return; }
+ let users=getUsers();
+ if(users.some(u=>u.username===username)){ alert("এই Username আগে থেকেই আছে");return; }
+ users.push({ id:Date.now(), name, username, password, withdrawPassword:withdraw, balance:Number(balance), deposits:[], withdrawals:[], games:[] });
+ saveUsers(users);
+ alert("ইউজার তৈরি হয়েছে");
+ ["newName","newUsername","newPassword","newWithdraw","newBalance"].forEach(x=>$(x).value="");
+ showUsers();
+}
+
+function safe(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function showUsers(){
+ let users=getUsers();
+ let q=($("searchUser")?.value||"").trim();
+ if(q) users=users.filter(u=>String(u.id).includes(q));
+ if(!users.length){ $("userList").innerHTML="<p>কোনো ইউজার নেই</p>"; return; }
+ 
+ $("userList").innerHTML=users.map(u=>`
+ <div class="user">
+  <h3>${safe(u.name)} <span class="uid">ID: ${safe(u.id)}</span></h3>
+  Username: ${safe(u.username)}<br>
+  Balance: ${Number(u.balance||0).toFixed(2)}
+
+  <h3>Balance Management</h3>
+  <input type="number" id="amount-${u.id}" placeholder="টাকার পরিমাণ">
+  <button onclick="addBalance(${u.id})">Add Balance (+)</button>
+  <button class="red" onclick="minusBalance(${u.id})">Minus Balance (-)</button>
+
+  <h3>Deposit Record</h3>
+  <input type="number" id="dep-${u.id}" placeholder="Deposit Amount">
+  <select id="depStatus-${u.id}">
+   <option value="Pending">Pending</option>
+   <option value="Approved">Approved</option>
+   <option value="Rejected">Rejected</option>
+  </select>
+  <button onclick="addDeposit(${u.id})">Save Deposit History</button>
+
+  <h3>Withdrawal Record</h3>
+  <input type="number" id="with-${u.id}" placeholder="Withdrawal Amount">
+  <select id="withStatus-${u.id}">
+   <option value="Pending">Pending</option>
+   <option value="Approved">Approved</option>
+   <option value="Rejected">Rejected</option>
+  </select>
+  <button onclick="addWithdrawal(${u.id})">Save Withdrawal History</button>
+
+  <h3>Password Management</h3>
+  <input id="loginpass-${u.id}" placeholder="New Login Password">
+  <button class="yellow" onclick="changePassword(${u.id})">Change Login Password</button>
+  <input id="withdrawpass-${u.id}" placeholder="New Withdrawal Password">
+  <button class="yellow" onclick="changeWithdraw(${u.id})">Change Withdrawal Password</button>
+
+  <h3>Game History</h3>
+  <div>${gameHistory(u)}</div>
+
+  <button class="red" onclick="deleteUser(${u.id})">Delete User</button>
+ </div>
+ `).join("");
+}
+
+function findUser(users,id){ return users.findIndex(u=>u.id===id); }
+
+function addBalance(id){
+ let users=getUsers(),i=findUser(users,id),amount=Number($("amount-"+id).value);
+ if(i<0||!Number.isFinite(amount)||amount<=0){alert("সঠিক টাকার পরিমাণ দিন");return;}
+ users[i].balance=Number(users[i].balance||0)+amount; saveUsers(users);showUsers();
+}
+function minusBalance(id){
+ let users=getUsers(),i=findUser(users,id),amount=Number($("amount-"+id).value);
+ if(i<0||!Number.isFinite(amount)||amount<=0){alert("সঠিক টাকার পরিমাণ দিন");return;}
+ if(Number(users[i].balance||0)<amount){alert("ব্যালেন্সে পর্যাপ্ত টাকা নেই");return;}
+ users[i].balance=Number(users[i].balance)-amount; saveUsers(users);showUsers();
+}
+function addDeposit(id){
+ let users=getUsers(),i=findUser(users,id),amount=Number($("dep-"+id).value),status=$("depStatus-"+id).value;
+ if(i<0||!Number.isFinite(amount)||amount<=0){alert("সঠিক Deposit Amount দিন");return;}
+ users[i].deposits=users[i].deposits||[];
+ users[i].deposits.push({amount,status,date:new Date().toLocaleString()});
+ if(status==="Approved") users[i].balance=Number(users[i].balance||0)+amount;
+ saveUsers(users);alert("Deposit History সংরক্ষণ হয়েছে");showUsers();
+}
+function addWithdrawal(id){
+ let users=getUsers(),i=findUser(users,id),amount=Number($("with-"+id).value),status=$("withStatus-"+id).value;
+ if(i<0||!Number.isFinite(amount)||amount<=0){alert("সঠিক Withdrawal Amount দিন");return;}
+ if(status==="Approved"&&Number(users[i].balance||0)<amount){alert("ব্যালেন্স পর্যাপ্ত নয়");return;}
+ users[i].withdrawals=users[i].withdrawals||[];
+ users[i].withdrawals.push({amount,status,date:new Date().toLocaleString()});
+ if(status==="Approved") users[i].balance=Number(users[i].balance)-amount;
+ saveUsers(users);alert("Withdrawal History সংরক্ষণ হয়েছে");showUsers();
+}
+function changePassword(id){
+ let users=getUsers(),i=findUser(users,id),p=$("loginpass-"+id).value;
+ if(i<0||p.length<4){alert("কমপক্ষে ৪ অক্ষরের Password দিন");return;}
+ users[i].password=p;saveUsers(users);alert("Login Password পরিবর্তন হয়েছে");showUsers();
+}
+function changeWithdraw(id){
+ let users=getUsers(),i=findUser(users,id),p=$("withdrawpass-"+id).value;
+ if(i<0||p.length<4){alert("কমপক্ষে ৪ অক্ষরের Password দিন");return;}
+ users[i].withdrawPassword=p;saveUsers(users);alert("Withdrawal Password পরিবর্তন হয়েছে");showUsers();
+}
+function gameHistory(u){
+ let games=u.games||[];
+ if(!games.length)return "এখনো কোনো Game History নেই";
+ return games.slice().reverse().map(g=>`<p>🎮 ${safe(g.game)} | Bet: ${Number(g.bet).toFixed(2)} | Win: ${Number(g.win).toFixed(2)} | ${safe(g.date)}</p>`).join("");
+}
+function deleteUser(id){
+ if(!confirm("এই ইউজারকে ডিলেট করতে চান?"))return;
+ let users=getUsers(),u=users.find(x=>x.id===id);
+ saveUsers(users.filter(x=>x.id!==id));
+ if(u&&sessionStorage.getItem("currentUser")===u.username) sessionStorage.removeItem("currentUser");
+ showUsers();
+}
+
+// ===== গেমস =====
+function addGame(){
+ let name=$("gameName").value.trim();
+ if(!name){alert("Game Name দিন");return;}
+ let games=getGames(); games.push({id:Date.now(),name:name,active:true}); saveGames(games);
+ $("gameName").value=""; alert("গেম যোগ হয়েছে"); showGames();
+}
+function showGames(){
+ let games=getGames();
+ if(!games.length){ $("gameList").innerHTML="<p>কোনো গেম নেই</p>"; return; }
+ $("gameList").innerHTML=games.map(g=>`
+  <div class="user">
+   <h3>${safe(g.name)}</h3>
+   Status: ${g.active?"✅ Active":"❌ Inactive"}
+   <button class="yellow" onclick="toggleGame(${g.id})">${g.active?"Deactivate":"Activate"}</button>
+   <button class="red" onclick="deleteGame(${g.id})">Delete Game</button>
+  </div>
+ `).join("");
+}
+function toggleGame(id){
+ let games=getGames(),i=games.findIndex(g=>g.id===id);
+ if(i<0)return; games[i].active=!games[i].active; saveGames(games);showGames();
+}
+function deleteGame(id){
+ if(!confirm("গেমটা ডিলিট করবেন?"))return;
+ saveGames(getGames().filter(g=>g.id!==id)); showGames();
+}
+
+// ===== পেমেন্ট নাম্বার =====
+function addPaymentNumber(){
+ let type=$("payType").value.trim(), number=$("payNumber").value.trim();
+ if(!type || !number){ alert("পেমেন্টের ধরন এবং নাম্বার দুটোই দিন");return; }
+ let payments=getPayments(); payments.push({id:Date.now(), type:type, number:number}); savePayments(payments);
+ $("payType").value=""; $("payNumber").value=""; alert("পেমেন্ট নাম্বার সেভ হয়েছে"); showPayments();
+}
+function showPayments(){
+ let payments=getPayments();
+ if(!payments.length){ $("paymentList").innerHTML="<p>কোনো নাম্বার সেভ করা নেই</p>";return; }
+ $("paymentList").innerHTML=payments.map(p=>`
+  <div class="user" style="padding:10px">
+   <strong>${safe(p.type)}</strong><br>
+   Number: <span style="color:#00ff80;font-size:18px">${safe(p.number)}</span>
+   <button class="red" style="margin-top:8px;padding:6px" onclick="deletePaymentNumber(${p.id})">Delete</button>
+  </div>
+ `).join("");
+}
+function deletePaymentNumber(id){
+ if(!confirm("এই নাম্বারটি ডিলেট করবেন?"))return;
+ savePayments(getPayments().filter(p=>p.id!==id)); showPayments();
+}
+
+// ===== পেজ সেটিংস =====
+function loadPageMessages(){
+ let msgs = getPageMessages();
+ $("msgRewards").value = msgs.rewards || "";
+ $("msgBet").value = msgs.bet || "";
+ $("msgProfit").value = msgs.profit || "";
+ $("msgWithRecord").value = msgs.withRecord || "";
+ $("msgTrans").value = msgs.trans || "";
+ $("msgSecurity").value = msgs.security || "";
+ $("msgInvite").value = msgs.invite || "";
+ $("msgMission").value = msgs.mission || "";
+ $("msgRebate").value = msgs.rebate || "";
+ $("msgInternal").value = msgs.internal || "";
+ $("msgWithdrawBtn").value = msgs.withdrawBtn || "";
+}
+
+function savePageMessages(){
+ let msgs = {
+   rewards: $("msgRewards").value.trim(),
+   bet: $("msgBet").value.trim(),
+   profit: $("msgProfit").value.trim(),
+   withRecord: $("msgWithRecord").value.trim(),
+   trans: $("msgTrans").value.trim(),
+   security: $("msgSecurity").value.trim(),
+   invite: $("msgInvite").value.trim(),
+   mission: $("msgMission").value.trim(),
+   rebate: $("msgRebate").value.trim(),
+   internal: $("msgInternal").value.trim(),
+   withdrawBtn: $("msgWithdrawBtn").value.trim()
+ };
+ savePageMessagesData(msgs);
+ alert("সব মেসেজ সেভ হয়েছে!");
+}
+
+if(sessionStorage.getItem("adminLoggedIn")==="yes")showPanel();
+</script>
+</body>
+</html>
